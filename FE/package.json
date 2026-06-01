@@ -17,9 +17,9 @@
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
-    "@dytesdk/angular-ui-kit": "^2.3.0",
-    "@dytesdk/ui-kit": "^2.3.0",
-    "@dytesdk/web-core": "^2.3.0",
+    "@cloudflare/realtimekit": "^1.5.1-staging.1",
+    "@cloudflare/realtimekit-angular-ui": "^1.2.0",
+    "@cloudflare/realtimekit-ui": "^1.2.0-staging.7",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

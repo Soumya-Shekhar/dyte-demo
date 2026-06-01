@@ -8,18 +8,18 @@ import {
   ViewChild,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DyteMeeting } from '@dytesdk/angular-ui-kit';
-import DyteClient from '@dytesdk/web-core';
+import { RtkMeeting } from '@cloudflare/realtimekit-angular-ui';
+import RealtimeKitClient from '@cloudflare/realtimekit';
 
 /**
- * Correct flow when using <dyte-meeting> with setup screen:
- * 1. DyteClient.init({ authToken }) — do NOT call join() here
- * 2. Bind [meeting] to <dyte-meeting>
+ * Correct flow when using <rtk-meeting> with setup screen:
+ * 1. RealtimeKitClient.init({ authToken }) — do NOT call join() here
+ * 2. Bind [meeting] to <rtk-meeting>
  * 3. User completes setup screen → UI kit calls meeting.joinRoom()
  */
 @Component({
   selector: 'app-meeting-call',
-  imports: [DyteMeeting, RouterLink],
+  imports: [RtkMeeting, RouterLink],
   templateUrl: './call.html',
   styleUrl: './call.scss',
 })
@@ -27,19 +27,19 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  @ViewChild('dyteMeetingRef') meetingComponent?: DyteMeeting;
+  @ViewChild('rtkMeetingRef') meetingComponent?: RtkMeeting;
 
   protected readonly error = signal<string | null>(null);
   protected readonly loading = signal(true);
   protected meetingId = '';
 
-  protected dyteClient?: DyteClient;
+  protected rtkClient?: RealtimeKitClient;
   private joinTimeout?: ReturnType<typeof setTimeout>;
 
-  private dyteErrorHandler = (event: Event): void => {
+  private rtkErrorHandler = (event: Event): void => {
     const detail = (event as CustomEvent).detail;
-    console.error('Dyte error:', detail);
-    const message = detail?.message ?? detail?.toString?.() ?? 'Dyte error';
+    console.error('RTK error:', detail);
+    const message = detail?.message ?? detail?.toString?.() ?? 'RealtimeKit error';
     if (String(message).includes('401')) {
       this.error.set('Session expired. Go back to the lobby and join again.');
     }
@@ -48,24 +48,24 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
   private showJoinError(message: string): void {
     if (!this.error()) {
       this.error.set(message);
-      this.dyteClient = undefined;
+      this.rtkClient = undefined;
       this.cdr.detectChanges();
     }
   }
 
   async ngAfterViewInit(): Promise<void> {
     this.meetingId = this.route.snapshot.paramMap.get('id') ?? '';
-    const authToken = sessionStorage.getItem(`dyte_token_${this.meetingId}`);
+    const authToken = sessionStorage.getItem(`rtk_token_${this.meetingId}`);
     if (!authToken) {
       this.loading.set(false);
       this.error.set('No call token. Go to the lobby and click Join video call first.');
       return;
     }
 
-    window.addEventListener('dyteError', this.dyteErrorHandler);
+    window.addEventListener('dyteError', this.rtkErrorHandler);
 
     try {
-      const meeting = await DyteClient.init({
+      const meeting = await RealtimeKitClient.init({
         authToken,
         defaults: { video: true, audio: true },
       });
@@ -91,7 +91,7 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
           if (!meeting.self.roomJoined) {
             this.showJoinError(
               'Join timed out — the room preset may be misconfigured. ' +
-              'Go back to the lobby and retry, or check the Dyte dashboard.',
+              'Go back to the lobby and retry, or check the RTK dashboard.',
             );
           }
         }, 8000);
@@ -99,21 +99,21 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
       };
 
       // Important: do not call meeting.join() / joinRoom() — setup screen does that
-      this.dyteClient = meeting;
+      this.rtkClient = meeting;
       this.loading.set(false);
       this.cdr.detectChanges();
 
-      // Wait for template to render the dyte-meeting element
+      // Wait for template to render the rtk-meeting element
       await new Promise((resolve) => setTimeout(resolve, 0));
       this.bindMeetingToUiKit(meeting);
     } catch (e) {
       this.loading.set(false);
-      this.error.set(e instanceof Error ? e.message : 'Failed to start Dyte call');
+      this.error.set(e instanceof Error ? e.message : 'Failed to start RealtimeKit call');
       this.cdr.detectChanges();
     }
   }
 
-  private bindMeetingToUiKit(meeting: DyteClient): void {
+  private bindMeetingToUiKit(meeting: RealtimeKitClient): void {
     if (this.meetingComponent) {
       this.meetingComponent.meeting = meeting;
       this.cdr.detectChanges();
@@ -137,10 +137,10 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.joinTimeout);
-    window.removeEventListener('dyteError', this.dyteErrorHandler);
-    if (this.dyteClient?.self?.roomJoined) {
-      void this.dyteClient.leave();
+    window.removeEventListener('dyteError', this.rtkErrorHandler);
+    if (this.rtkClient?.self?.roomJoined) {
+      void this.rtkClient.leave();
     }
-    sessionStorage.removeItem(`dyte_token_${this.meetingId}`);
+    sessionStorage.removeItem(`rtk_token_${this.meetingId}`);
   }
 }

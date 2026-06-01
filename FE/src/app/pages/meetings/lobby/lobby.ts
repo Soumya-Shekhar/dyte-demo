@@ -29,7 +29,7 @@ export class MeetingLobby implements OnInit {
       next: (m) => this.meeting.set(m),
       error: () => this.error.set('Meeting not found'),
     });
-    this.api.listDytePresets().subscribe({
+    this.api.listPresets().subscribe({
       next: (res) => {
         const names = res.data?.map((p) => p.name) ?? [];
         this.presetNames.set(names);
@@ -53,13 +53,13 @@ export class MeetingLobby implements OnInit {
     this.error.set(null);
     this.api.joinMeeting(this.meetingId).subscribe({
       next: ({ auth_token }) => {
-        sessionStorage.setItem(`dyte_token_${this.meetingId}`, auth_token);
+        sessionStorage.setItem(`rtk_token_${this.meetingId}`, auth_token);
         this.router.navigate(['/meetings', this.meetingId, 'call']);
       },
       error: (err) => {
         this.joining.set(false);
         const detail = err.error?.detail;
-        this.error.set(typeof detail === 'string' ? detail : 'Join failed — check Dyte preset in BE/.env');
+        this.error.set(typeof detail === 'string' ? detail : 'Join failed — check RTK_PRESET_NAME in BE/.env');
       },
     });
   }

@@ -3,20 +3,19 @@
     <p class="error">{{ error() }}</p>
     <a [routerLink]="['/meetings', meetingId, 'lobby']">Back to lobby</a>
   } @else if (loading()) {
-    <p class="status">Connecting to Dyte…</p>
-  } @else if (dyteClient) {
-  <!-- meeting is a required prop on dyte-meeting (see Dyte docs) -->
-    <dyte-meeting
-      #dyteMeetingRef
-      [meeting]="dyteClient"
+    <p class="status">Connecting…</p>
+  } @else if (rtkClient) {
+    <rtk-meeting
+      #rtkMeetingRef
+      [meeting]="rtkClient"
       mode="fill"
       [showSetupScreen]="true"
       [loadConfigFromPreset]="true"
       [applyDesignSystem]="true"
       [leaveOnUnmount]="true"
       size="lg"
-      class="dyte-frame"
-    ></dyte-meeting>
+      class="rtk-frame"
+    ></rtk-meeting>
     <p class="leave"><a routerLink="/meetings">Leave → dashboard</a></p>
   }
 </main>

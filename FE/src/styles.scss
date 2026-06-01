@@ -8,8 +8,8 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
 }
 
-/* Dyte UI kit needs explicit size on the root meeting component */
-dyte-meeting {
+/* RTK UI kit needs explicit size on the root meeting component */
+rtk-meeting {
   display: block;
   width: 100%;
   height: 100%;
