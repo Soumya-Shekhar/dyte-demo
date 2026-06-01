@@ -34,6 +34,7 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
   protected meetingId = '';
 
   protected dyteClient?: DyteClient;
+  private joinTimeout?: ReturnType<typeof setTimeout>;
 
   private dyteErrorHandler = (event: Event): void => {
     const detail = (event as CustomEvent).detail;
@@ -43,6 +44,14 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
       this.error.set('Session expired. Go back to the lobby and join again.');
     }
   };
+
+  private showJoinError(message: string): void {
+    if (!this.error()) {
+      this.error.set(message);
+      this.dyteClient = undefined;
+      this.cdr.detectChanges();
+    }
+  }
 
   async ngAfterViewInit(): Promise<void> {
     this.meetingId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -60,6 +69,34 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
         authToken,
         defaults: { video: true, audio: true },
       });
+
+      meeting.self.on('roomLeft', ({ state }) => {
+        if (state === 'failed' || state === 'disconnected') {
+          clearTimeout(this.joinTimeout);
+          this.showJoinError('Failed to join the meeting — go back to the lobby and retry.');
+        }
+      });
+
+      meeting.self.on('roomJoined', () => clearTimeout(this.joinTimeout));
+
+      // Wrap joinRoom so we can detect silent failures.
+      // The SDK resolves joinRoom() before the server actually confirms the join.
+      // Errors like "preset not found" arrive later via WebSocket and are never
+      // surfaced through the Promise, roomLeft, or onError — they just throw as
+      // uncaught errors leaving the setup screen spinner stuck forever.
+      const origJoinRoom = meeting.joinRoom.bind(meeting);
+      meeting.joinRoom = async () => {
+        const result = await origJoinRoom();
+        this.joinTimeout = setTimeout(() => {
+          if (!meeting.self.roomJoined) {
+            this.showJoinError(
+              'Join timed out — the room preset may be misconfigured. ' +
+              'Go back to the lobby and retry, or check the Dyte dashboard.',
+            );
+          }
+        }, 8000);
+        return result;
+      };
 
       // Important: do not call meeting.join() / joinRoom() — setup screen does that
       this.dyteClient = meeting;
@@ -99,6 +136,7 @@ export class MeetingCall implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.joinTimeout);
     window.removeEventListener('dyteError', this.dyteErrorHandler);
     if (this.dyteClient?.self?.roomJoined) {
       void this.dyteClient.leave();
