@@ -1,0 +1,47 @@
+<main class="demo">
+  <h1>FullStack Demo</h1>
+  <p class="hint">Angular (FE) ↔ FastAPI (BE) ↔ MySQL (DB)</p>
+
+  <section>
+    <h2>1. API health</h2>
+    <button type="button" (click)="checkHealth()">Check /health</button>
+    @if (health()) {
+      <pre>{{ health() | json }}</pre>
+    }
+    @if (healthError()) {
+      <p class="error">{{ healthError() }}</p>
+    }
+  </section>
+
+  <section>
+    <h2>2. Auth</h2>
+    <label>
+      Email
+      <input type="email" [(ngModel)]="email" name="email" />
+    </label>
+    <label>
+      Password (min 8 chars)
+      <input type="password" [(ngModel)]="password" name="password" />
+    </label>
+    <label>
+      Display name
+      <input type="text" [(ngModel)]="displayName" name="displayName" />
+    </label>
+    <div class="actions">
+      <button type="button" (click)="register()">Register</button>
+      <button type="button" (click)="login()">Login</button>
+      <button type="button" (click)="loadMe()">GET /auth/me</button>
+      <button type="button" (click)="logout()">Logout</button>
+    </div>
+    @if (token()) {
+      <p class="ok">Logged in (token stored)</p>
+      <p><a routerLink="/meetings">→ Go to video meetings (Dyte)</a></p>
+    }
+    @if (user()) {
+      <pre>{{ user() | json }}</pre>
+    }
+    @if (authError()) {
+      <p class="error">{{ authError() }}</p>
+    }
+  </section>
+</main>

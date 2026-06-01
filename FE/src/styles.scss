@@ -1,0 +1,16 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Dyte UI kit needs explicit size on the root meeting component */
+dyte-meeting {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

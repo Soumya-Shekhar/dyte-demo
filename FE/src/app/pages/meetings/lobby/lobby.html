@@ -1,0 +1,45 @@
+<main class="page">
+  @if (meeting(); as m) {
+    <h1>{{ m.title }}</h1>
+
+    <section class="invite">
+      <h2>Invite others (multi-participant test)</h2>
+      <ol>
+        <li>Share the link below with another person (or open in <strong>Incognito</strong> / another browser).</li>
+        <li>They must <strong>Register or Login</strong> on this app first (home page).</li>
+        <li>They open the lobby link → click <strong>Join video call</strong>.</li>
+        <li>You both allow camera &amp; microphone — you should see each other in the grid.</li>
+      </ol>
+      <p class="url-label">Lobby invite link</p>
+      <code class="invite-url">{{ inviteUrl }}</code>
+      <div class="actions">
+        <button type="button" (click)="copyInviteLink()">Copy invite link</button>
+        <button type="button" (click)="joinCall()" [disabled]="joining()">
+          {{ joining() ? 'Joining…' : 'Join video call' }}
+        </button>
+      </div>
+      @if (copyMessage()) {
+        <p class="ok">{{ copyMessage() }}</p>
+      }
+    </section>
+
+    <section class="tips">
+      <h3>No video but camera light is on?</h3>
+      <ul>
+        <li>On the setup screen, wait until the network indicator is connected, then click Join.</li>
+        <li>If Join spins forever, go back to lobby and click Join video call again (fresh token).</li>
+        <li>In Dyte preset (<a href="https://dev.dyte.io" target="_blank" rel="noopener">dev.dyte.io</a>), enable <strong>Produce video</strong> and <strong>Consume video</strong>.</li>
+        <li>Match <code>DYTE_PRESET_NAME</code> in <code>BE/.env</code> to your preset name exactly.
+          @if (presetNames().length) {
+            <br />Your presets: <strong>{{ presetNames().join(', ') }}</strong>
+          }
+        </li>
+        <li>Use Chrome/Edge; avoid blocking camera in site permissions.</li>
+      </ul>
+    </section>
+  }
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  <p><a routerLink="/meetings">← All meetings</a></p>
+</main>

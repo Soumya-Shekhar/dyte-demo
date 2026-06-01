@@ -1,0 +1,36 @@
+.page {
+  max-width: 720px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+section {
+  margin-top: 1.5rem;
+}
+
+input {
+  margin-right: 0.5rem;
+  padding: 0.5rem;
+}
+
+.error {
+  color: #b00020;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}

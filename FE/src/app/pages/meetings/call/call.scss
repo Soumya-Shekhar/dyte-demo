@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.call-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #1a1a1a;
+}
+
+.dyte-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: block;
+}
+
+.status {
+  color: #e0e0e0;
+  padding: 1rem;
+}
+
+.error {
+  color: #ffb4b4;
+  padding: 1rem;
+}
+
+.leave {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #2a2a2a;
+
+  a {
+    color: #8ec8ff;
+  }
+}

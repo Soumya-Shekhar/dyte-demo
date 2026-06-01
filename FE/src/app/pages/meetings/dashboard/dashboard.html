@@ -1,0 +1,32 @@
+<main class="page">
+  <header>
+    <h1>My meetings</h1>
+    <a routerLink="/">← Back to demo</a>
+  </header>
+
+  <section>
+    <h2>Create meeting</h2>
+    <input type="text" [(ngModel)]="title" placeholder="Meeting title" />
+    <button type="button" (click)="createMeeting()" [disabled]="loading()">Create & open lobby</button>
+  </section>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <section>
+    <h2>Your meetings</h2>
+    @if (meetings().length === 0) {
+      <p>No meetings yet.</p>
+    } @else {
+      <ul>
+        @for (m of meetings(); track m.id) {
+          <li>
+            <strong>{{ m.title }}</strong>
+            <a [routerLink]="['/meetings', m.id, 'lobby']">Lobby</a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

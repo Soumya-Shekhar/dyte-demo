@@ -1,0 +1,22 @@
+<main class="call-page">
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+    <a [routerLink]="['/meetings', meetingId, 'lobby']">Back to lobby</a>
+  } @else if (loading()) {
+    <p class="status">Connecting to Dyte…</p>
+  } @else if (dyteClient) {
+  <!-- meeting is a required prop on dyte-meeting (see Dyte docs) -->
+    <dyte-meeting
+      #dyteMeetingRef
+      [meeting]="dyteClient"
+      mode="fill"
+      [showSetupScreen]="true"
+      [loadConfigFromPreset]="true"
+      [applyDesignSystem]="true"
+      [leaveOnUnmount]="true"
+      size="lg"
+      class="dyte-frame"
+    ></dyte-meeting>
+    <p class="leave"><a routerLink="/meetings">Leave → dashboard</a></p>
+  }
+</main>

@@ -1,0 +1,56 @@
+.demo {
+  max-width: 640px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.hint {
+  color: #666;
+}
+
+section {
+  margin-top: 2rem;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+label {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+pre {
+  background: #f4f4f4;
+  padding: 0.75rem;
+  border-radius: 4px;
+  overflow: auto;
+}
+
+.error {
+  color: #b00020;
+}
+
+.ok {
+  color: #0a7a0a;
+}
