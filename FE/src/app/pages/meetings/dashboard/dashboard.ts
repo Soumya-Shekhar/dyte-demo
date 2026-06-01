@@ -37,7 +37,7 @@ export class MeetingsDashboard implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set(err.error?.detail ?? 'Failed to create meeting. Check preset name in BE/.env');
+        this.error.set(err.error?.detail ?? 'Failed to create meeting. Check RTK_PRESET_NAME in BE/.env');
       },
     });
   }

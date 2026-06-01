@@ -14,7 +14,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="FullStack Dyte API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="FullStack RealtimeKit API", version="0.2.0", lifespan=lifespan)
 settings = get_settings()
 
 app.add_middleware(
@@ -33,8 +33,8 @@ app.include_router(meetings.router)
 def health():
     return {
         "status": "ok",
-        "dyte_configured": settings.dyte_configured,
-        "dyte_org_id": settings.dyte_org_id[:8] + "..." if settings.dyte_org_id else None,
-        "dyte_preset_name": settings.dyte_preset_name,
+        "rtk_configured": settings.rtk_configured,
+        "cf_account_id": settings.cf_account_id[:8] + "..." if settings.cf_account_id else None,
+        "rtk_preset_name": settings.rtk_preset_name,
         "database_url": settings.database_url.split("@")[-1],
     }

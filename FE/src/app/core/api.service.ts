@@ -5,9 +5,9 @@ import { environment } from '../../environments/environment';
 
 export interface HealthResponse {
   status: string;
-  dyte_configured: boolean;
-  dyte_org_id: string | null;
-  dyte_preset_name: string;
+  rtk_configured: boolean;
+  cf_account_id: string | null;
+  rtk_preset_name: string;
   database_url: string;
 }
 
@@ -75,7 +75,7 @@ export class ApiService {
     return this.http.post<JoinMeetingResponse>(`${this.base}/meetings/${id}/join`, {});
   }
 
-  listDytePresets(): Observable<{ success: boolean; data: { name: string }[] }> {
+  listPresets(): Observable<{ success: boolean; data: { name: string }[] }> {
     return this.http.get<{ success: boolean; data: { name: string }[] }>(`${this.base}/meetings/presets`);
   }
 }

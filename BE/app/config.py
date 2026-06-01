@@ -1,4 +1,3 @@
-import base64
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -12,13 +11,13 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 1440
 
-    dyte_org_id: str = "a39f9009-3567-4dc9-9e6c-f5a5bcc21c9a"
-    dyte_api_key: str = "8847410844a761be83ff"
-    dyte_api_secret: str = ""
-    # Optional: paste "Basic ..." from Dyte developer portal (overrides org_id:api_key encoding)
-    dyte_auth_header: str = ""
-    dyte_base_url: str = "https://api.dyte.io"
-    dyte_preset_name: str = "group_call_host"
+    # Cloudflare Realtime (RealtimeKit) — replaces legacy Dyte settings.
+    # Get these from https://dash.realtime.cloudflare.com
+    cf_account_id: str = ""
+    cf_app_id: str = ""
+    cf_api_token: str = ""
+    cf_base_url: str = "https://api.cloudflare.com/client/v4"
+    rtk_preset_name: str = "group_call_host"
 
     cors_origins: str = "http://localhost:4200"
 
@@ -27,21 +26,8 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     @property
-    def dyte_authorization_header(self) -> str | None:
-        if self.dyte_auth_header.strip():
-            value = self.dyte_auth_header.strip()
-            return value if value.lower().startswith("basic ") else f"Basic {value}"
-        if self.dyte_api_secret:
-            token = base64.b64encode(f"{self.dyte_api_key}:{self.dyte_api_secret}".encode()).decode()
-            return f"Basic {token}"
-        if self.dyte_org_id and self.dyte_api_key:
-            token = base64.b64encode(f"{self.dyte_org_id}:{self.dyte_api_key}".encode()).decode()
-            return f"Basic {token}"
-        return None
-
-    @property
-    def dyte_configured(self) -> bool:
-        return self.dyte_authorization_header is not None
+    def rtk_configured(self) -> bool:
+        return bool(self.cf_account_id and self.cf_app_id and self.cf_api_token)
 
 
 @lru_cache

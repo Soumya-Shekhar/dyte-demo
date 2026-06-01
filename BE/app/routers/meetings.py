@@ -10,18 +10,19 @@ from app.models.meeting import Meeting
 from app.models.user import User
 from app.schemas.meeting import JoinMeetingResponse, MeetingCreateRequest, MeetingResponse
 from app.services.auth import get_current_user
-from app.services.dyte_client import DyteClient
+from app.services.rtk_client import RtkClient
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
 
 
-def _get_dyte(settings: Settings) -> DyteClient:
-    if not settings.dyte_configured:
+def _get_rtk(settings: Settings) -> RtkClient:
+    if not settings.rtk_configured:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Dyte is not configured. Set DYTE_ORG_ID and DYTE_API_KEY in BE/.env",
+            detail="Cloudflare Realtime is not configured. "
+            "Set CF_ACCOUNT_ID, CF_APP_ID, and CF_API_TOKEN in BE/.env",
         )
-    return DyteClient(settings)
+    return RtkClient(settings)
 
 
 @router.post("", response_model=MeetingResponse, status_code=status.HTTP_201_CREATED)
@@ -31,14 +32,14 @@ async def create_meeting(
     current_user: User = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
 ):
-    dyte = _get_dyte(settings)
+    rtk = _get_rtk(settings)
     try:
-        result = await dyte.create_meeting(body.title)
+        result = await rtk.create_meeting(body.title)
         dyte_meeting_id = result["data"]["id"]
     except httpx.HTTPStatusError as exc:
         raise HTTPException(status_code=exc.response.status_code, detail=exc.response.text) from exc
     finally:
-        await dyte.aclose()
+        await rtk.aclose()
 
     meeting = Meeting(title=body.title, dyte_meeting_id=dyte_meeting_id, host_user_id=current_user.id)
     db.add(meeting)
@@ -48,15 +49,15 @@ async def create_meeting(
 
 
 @router.get("/presets")
-async def list_dyte_presets(settings: Settings = Depends(get_settings)):
-    """List preset names from your Dyte org — use exact name in DYTE_PRESET_NAME."""
-    dyte = _get_dyte(settings)
+async def list_presets(settings: Settings = Depends(get_settings)):
+    """List preset names — use exact name in RTK_PRESET_NAME."""
+    rtk = _get_rtk(settings)
     try:
-        return await dyte.list_presets()
+        return await rtk.list_presets()
     except httpx.HTTPStatusError as exc:
         raise HTTPException(status_code=exc.response.status_code, detail=exc.response.text) from exc
     finally:
-        await dyte.aclose()
+        await rtk.aclose()
 
 
 @router.get("", response_model=list[MeetingResponse])
@@ -87,24 +88,22 @@ async def join_meeting(
     if meeting is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
 
-    dyte = _get_dyte(settings)
+    rtk = _get_rtk(settings)
     try:
-        preset = settings.dyte_preset_name
+        preset = settings.rtk_preset_name
         if meeting.host_user_id != current_user.id:
-            participant_preset = "group_call_participant"
-            preset = participant_preset
+            preset = "group_call_participant"
 
-        # Unique id per join so re-joining the same meeting does not hang on duplicate client_specific_id
-        client_id = f"{current_user.id}-{uuid.uuid4().hex[:12]}"
-        token = await dyte.add_participant(
+        participant_id = f"{current_user.id}-{uuid.uuid4().hex[:12]}"
+        token = await rtk.add_participant(
             meeting.dyte_meeting_id,
             current_user.display_name,
-            client_id,
+            participant_id,
             preset_name=preset,
         )
     except httpx.HTTPStatusError as exc:
         raise HTTPException(status_code=exc.response.status_code, detail=exc.response.text) from exc
     finally:
-        await dyte.aclose()
+        await rtk.aclose()
 
     return JoinMeetingResponse(auth_token=token)

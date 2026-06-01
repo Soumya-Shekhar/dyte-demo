@@ -1,4 +1,4 @@
-# FullStack — Dyte video calling
+# FullStack — Cloudflare Realtime (RealtimeKit) video calling
 
 | Folder | Purpose |
 |--------|---------|
@@ -43,15 +43,15 @@ npm start
 
 Open http://localhost:4200 — click **Check /health**, then **Register** / **Login**.
 
-## Dyte video (later)
+## Cloudflare Realtime setup
 
-Add your keys to `BE/.env`:
+Get your credentials from https://dash.realtime.cloudflare.com and add to `BE/.env`:
 
 ```
-DYTE_API_KEY=...
-DYTE_API_SECRET=...
-DYTE_PRESET_NAME=your_preset_from_dev.dyte.io
+CF_ACCOUNT_ID=your_cloudflare_account_id
+CF_APP_ID=your_rtk_app_id
+CF_API_TOKEN=your_cloudflare_api_token
+RTK_PRESET_NAME=group_call_host
 ```
 
 Then use `/meetings` endpoints from the API docs.
-# dyte-demo
